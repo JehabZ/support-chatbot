@@ -1,0 +1,34 @@
+const E=require('./engine.js');const now=new Date('2026-12-31T09:00:00Z'); // Thu 12:00 Riyadh
+let pass=0,fail=0;const verbose=process.argv[2]==='-v';
+function run(name,turns,opt={}){let s=E.fresh(),reqs=[];const n=opt.now||now;turns.forEach(([q,re,intent],i)=>{const r=E.respond(s,q,{now:n,requests:reqs,nextId:reqs.length+1});s=r.state;r.effects.forEach(e=>{if(e.type==='create')reqs.push(e.request);if(e.type==='status')reqs.find(x=>x.ref===e.ref).status=e.status});
+const out=r.reply.text+' '+(r.reply.cards||[]).join(',')+' '+(r.reply.summary||[]).map(x=>x[1]).join('|');const ok=(!re||re.test(out))&&(!intent||r.reply.intent.includes(intent));ok?pass++:fail++;if(!ok||verbose)console.log(ok?'  ok':'FAIL',name,'>',q.slice(0,70),'\n     ['+r.reply.intent+'] '+out.replace(/\n/g,' / ').slice(0,330))});return reqs}
+const q=(a,re,i)=>run('faq',[[a,re,i]]);
+q('Hi',/welcome/);q('السلام عليكم',/حياك/);q('hello, how much is ceramic coating?',/1,400.*1,800/,'price');
+q('How much for ppf on my land cruiser?',/3,400/,'price');q('price of full body ppf for a sedan',/8,500/);
+q('Are you open on Friday?',/Friday.*4:00 PM/,'hours');q('are you open now',/open now until 9:00 PM/);q('what time do you close today?',/9:00 PM/);
+q('Where are you located?',/Malqa/);q('Do you accept Apple Pay?',/Apple Pay/,'payment');q('is there a warranty on ppf',/5-year/,'warranty');
+q('can you pick up my car from home?',/60 SAR/,'pickup');q('do I need an appointment for a wash?',/without a booking/,'walkin');
+q('My car has scratches, what do you recommend?',/correction.*polish,ceramic/,'recommendation');q('I drive on the highway a lot and get stone chips',/ppffront/);
+q('my kids spilled milk on the seats',/interior/);q('car gets really hot in summer',/tint/);
+q('whats the difference between ceramic and ppf?',/shed.*bumper/s,'compare');q('ceramic or ppf, which is better?',/bumper/,'compare');
+q('my budget is 1500 riyal',/1,500.*ceramic/);q('how long does ceramic take?',/2 days/,'duration');
+q('How much is tint and are you open friday?',/800[\s\S]*4:00 PM|4:00 PM[\s\S]*800/);q('any discounts?',/cannot promise/);q('are you a bot?',/automated/);
+q('can i cancel later?',/12 hours/);q('Do you sell tyres?',/not have an answer/,'not understood');q('what is the capital of France',/not have an answer/);
+q('how mcuh is cermaic coating',/1,400/);q('What services do you have?',/seven/);q('thanks!',/welcome/);q('',/any text/);q('x'.repeat(600),/too long/);q('<script>alert(1)</script>',/not have/);
+q('كم سعر النانو سيراميك؟',/1,400/,'price');q('وين موقعكم',/الملقا/);q('فاتحين يوم الجمعة؟',/4:00 م/);q('سيارتي جديدة وش تنصحوني',/ppffront/);
+q('فيه خدوش بالسيارة',/polish/);q('عندكم ضمان على الحماية؟',/٥ سنوات/);q('تقبلون مدى؟',/بمدى/);q('الفرق بين السيراميك والحماية',/تطرد[\s\S]*الصدام/);
+q('كم ياخذ التظليل',/٥ ساعات/,'duration');q('ميزانيتي ٢٠٠٠ ريال',/2,000/);q('في ريحة بالسيارة',/interior/);q('تجون البيت تستلمون السيارة؟',/٦٠/);
+q('انت روبوت؟',/آلي/);q('هل تبيعون كفرات',/ما عندي إجابة/);q('Can I wait there while you work?',/lounge/);q('I want to complain about my last visit',/tell our team/);
+q('how much for an SUV wash',/120/);q('do you do dent repair?',/not have an answer/);q('بكم التلميع لجيب',/900/);q('how do I prepare for the interior cleaning',/glovebox/);
+let r=run('book',[['I want to book ceramic coating for my SUV tomorrow at 5pm',/What name/],['Sara Ahmed',/mobile/],['123',/does not look right/],['٠٥٥٥٥٥٠١٢٣',/Ceramic.*1 January.*5:00 PM.*1,800/],['yes',/RS-1042/],['what is my booking status',/waiting/],['cancel my booking',/cancelled/],['booking status',/cannot find/]]);
+console.assert(r[0].status==='cancelled'&&r[0].phone==='0555550123');
+run('book friday am',[['book tint',/sedan/],['camry',/Which day/],['friday',/time/],['10 am',/arrive from 4:00 PM to 9:00 PM/],['6pm',/name/],['what are your hours?',/Saturday to Thursday[\s\S]*name/],['Omar',/mobile/],['+966555550123',/Friday, 1 January, 6:00 PM/],['change the time',/What time/],['7:30 pm',/7:30 PM/],['actually change the day',/Which day/],['31/2',/calendar/],['monday',/What time/],['4',/4:00 PM/],['no',/change/],['cancel',/stopped/]]);
+run('ar book',[['أبي أحجز موعد',/أي خدمة/],['تلميع وتصحيح الطلاء',/سيدان/],['سيدان',/أي يوم/],['بعد بكرة',/أي وقت/],['الساعة ٥ العصر',/باسم/],['نورة',/جوال/],['0555550199',/السبت، 2 يناير.*5:00 م/],['نعم',/RS-1042/],['حالة الحجز',/بانتظار/]]);
+run('ctx',[['tell me about ceramic coating',/gloss/],['how much is it for a camry?',/1,400 SAR for a sedan/],['how long does it take?',/2 days/],['book it',/Which day/],['yesterday',/did not catch/],['1 december',/60 days/],['today',/time/],['11 am',/too late/],['3pm',/name/],['12345',/just the name/],['never mind',/stopped/]]);
+run('handoff',[['do you sell tyres',/not have/],['what about rims and tyres?',/pass your question/],['yes',/name/],['Ali',/mobile/],['0555550111',/tyres/],['yes, send it',/person will reply/]]);
+run('human',[['I need to speak to a real person',/tell our team/],['My invoice is wrong, cancel nothing',/name/],['Huda',/mobile/],['0555550111',/invoice/],['ok',/RS-/]]);
+run('late',[['are you open?',/closed now and open tomorrow at 4:00 PM/],['book a wash today for a sedan',/too late/]],{now:new Date('2026-12-31T19:00:00Z')});
+run('mix',[['I want to book',/Which service/],['how much is ppf?',/2,900[\s\S]*Which service/],['Front protection film',/sedan/],['كم السعر؟',/2,900/]]);
+run('chips en',[['Prices',/VAT/],['Opening hours',/Saturday/],['Stone chips',/ppffront/],['I just bought a new car',/ppffront/],['It gets hot inside the car',/tint/],['Stains or smell',/interior/],['Scratches',/polish/],['Payment options',/mada/],['Warranty',/3-year/],['Book Front protection film',/sedan/]]);
+run('chips ar',[['الأسعار',/شاملة/],['وش تنصحني؟',/تصلح/],['أوقات العمل',/السبت/],['خدوش في الطلاء',/polish/],['ضربات حصى',/ppffront/],['سيارتي جديدة',/ppffront/],['حرارة داخل السيارة',/tint/],['بقع أو ريحة',/interior/],['الضمان',/٣ سنوات/],['كيف اجهز السيارة؟',/./],['طرق الدفع',/مدى/],['احجز نانو سيراميك',/سيدان/]]);
+console.log(pass+' passed, '+fail+' failed');

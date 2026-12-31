@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support chatbot demo</title>
+<meta name="description" content="A working customer support chatbot demo for a fictional car care studio. Visitors chat in English or Arabic, get prices and service suggestions, and send a booking request that appears in a business inbox beside the chat. Deep petrol green and white with coral buttons.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div><h1>Customer support chatbot</h1>
+  <p>It answers customers in English and Arabic, suggests a service and passes booking requests to the business.</p></div>
+  <p class="demo"><b>Demonstration project.</b> Rimal Shine is a fictional business. Nothing you send reaches a real company.</p>
+</header>
+<main>
+<div id="app"><p class="loading">Loading the chatbot. It needs JavaScript.</p></div>
+<section class="about">
+  <div><h2>What works in this demo</h2>
+  <ul>
+    <li>Answers on prices, hours, warranty, payment and more, including two questions in one message</li>
+    <li>Suggestions based on the customer's problem, car size or budget</li>
+    <li>Booking steps that check the date, opening hours and phone number, and let the customer change or cancel</li>
+    <li>Handover to a person when the bot does not know, instead of guessing</li>
+    <li>An inbox where the business confirms or declines, and the customer can ask for the status</li>
+  </ul></div>
+  <div><h2>What is simulated</h2>
+  <ul>
+    <li>Replies come from written rules and a knowledge base, not from an AI model</li>
+    <li>Chats and requests are saved only in this browser. There is no server or database behind this page</li>
+    <li>A version for a real business would run the AI on a server, so its key is never in the page, and store requests in a database</li>
+  </ul></div>
+</section>
+</main>
+<footer>Portfolio demonstration by Jawad Ehab. Built with JavaScript, React, HTML and CSS.</footer>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="vendor/htm.js"></script>
+<script src="knowledge.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
